@@ -35,6 +35,7 @@ and updates it if necessary.
 
 Options:
   -h, --help		Display this help message
+  -m, --mute		Toggle icon on or off
   -u, --update-cache	Update the cache file now
 
 Examples:
@@ -85,6 +86,7 @@ function __updates_icon__ {
 _cache_path="${HOME}/.cache" && mkdir -p "${_cache_path}"
 _cache_file="${_cache_path}/updates-available"
 _cache_icon="${_cache_path}/updates-available.icon"
+_mute_icon="${_cache_path}/updates-available.mute"
 
 # Test stuff
 #echo 1 > "${_cache_file}"
@@ -93,19 +95,6 @@ _cache_icon="${_cache_path}/updates-available.icon"
 function __updates_available__ {
 	[[ -r "${_cache_file}" ]] && __create_icon__
 	__check_cache__
-}
-
-function __create_icon__ {
-	local _updates_num=
-	read _updates_num < "${_cache_file}"
-
-	if [[ -n "$_updates_num" ]]; then
-		if [[ "$_updates_num" -gt 0 ]]; then
-			printf "[updates:"$_updates_num"]" > "${_cache_icon}"
-		elif [[ "$_updates_num" = "0" ]] && [[ -e "${_cache_icon}" ]]; then
-			rm -f "${_cache_icon}"
-		fi
-	fi
 }
 
 function __check_cache__ {
@@ -143,9 +132,31 @@ function __update_cache__ {
 	#flock -xn "${_file_lock}" apt-get -s -o Debug::NoLocking=true upgrade \
 		#| grep -c ^Inst > "${_cache_file}" 2>/dev/null &
 	aptitude search ~U | grep -c ^i > "${_cache_file}" 2>/dev/null &
-	}
+}
+
+function __create_icon__ {
+	local _updates_num=
+	read _updates_num < "${_cache_file}"
+	if [[ -n "$_updates_num" ]]; then
+		if [[ "$_updates_num" -gt 0 ]]; then
+			printf "[updates:"$_updates_num"]" > "${_cache_icon}"
+		elif [[ "$_updates_num" = "0" ]] && [[ -e "${_cache_icon}" ]]; then
+			rm -f "${_cache_icon}"
+		fi
+	fi
+}
+
+function __mute_icon__ {
+	if [[ -e "${_mute_icon}" ]]; then
+		rm -f "${_mute_icon}"
+	else
+		touch "${_mute_icon}"
+	fi
+}
 
 function __updates_available_icon__ {
+	[[ -e "${_mute_icon}" ]] && return
+
 	if [[ -r "${_cache_icon}" ]]; then
 		cat "${_cache_icon}"
 	fi
@@ -157,6 +168,7 @@ function __updates_available_icon__ {
 #shopt -s extglob
 case "${1:-}" in
 	(-h|--help) __show_help__ ; exit 2 ;;
+	(-m|--mute) __mute_icon__ ;;
 	(-u|--update-cache) __update_cache__ ;;
 	(-*|--*)  printf "%b\n" ""${_script_name}": Option \""${1:-}"\" not recognized."  1>&2 ; __show_help__ ; exit 2  1>&2 ;;
 	#('') printf "%b\n" ""${_script_name}": Argument required." 1>&2 ; __show_help__ ; exit 2  1>&2 ;;

@@ -35,6 +35,7 @@ and updates it if necessary.
 
 Options:
   -h, --help		Display this help message
+  -l, --last-upgrade	Show the last upgrade performed
   -m, --mute		Toggle icon on or off
   -u, --update-cache	Update the cache file now
 
@@ -146,6 +147,10 @@ function __create_icon__ {
 	fi
 }
 
+function __last_upgrade__ {
+	tail -20 /var/log/apt/history.log | tac | grep -m 1 -C 1 "Upgrade"
+}
+
 function __mute_icon__ {
 	if [[ -e "${_mute_icon}" ]]; then
 		rm -f "${_mute_icon}"
@@ -168,6 +173,7 @@ function __updates_available_icon__ {
 #shopt -s extglob
 case "${1:-}" in
 	(-h|--help) __show_help__ ; exit 2 ;;
+	(-l|--last-upgrade) __last_upgrade__ ;;
 	(-m|--mute) __mute_icon__ ;;
 	(-u|--update-cache) __update_cache__ ;;
 	(-*|--*)  printf "%b\n" ""${_script_name}": Option \""${1:-}"\" not recognized."  1>&2 ; __show_help__ ; exit 2  1>&2 ;;

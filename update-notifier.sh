@@ -84,8 +84,8 @@ function __updates_icon__ {
 
 #-----------------------------------
 
-_cache_path="${HOME}/.cache" && mkdir -p "${_cache_path}"
-_cache_file="${_cache_path}/updates-available"
+_cache_path="${HOME}/.cache/updates-available-cache" && mkdir -p "${_cache_path}"
+_cache_file="${_cache_path}/updates-available.file"
 _cache_icon="${_cache_path}/updates-available.icon"
 _mute_icon="${_cache_path}/updates-available.mute"
 
